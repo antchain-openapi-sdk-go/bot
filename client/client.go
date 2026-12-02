@@ -24182,14 +24182,14 @@ type CreateIotagentSessionRequest struct {
 	// OAuth模式下的授权token
 	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
 	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
-	// 智能体ID
-	AgentId *string `json:"agent_id,omitempty" xml:"agent_id,omitempty" require:"true"`
-	// 用户ID
+	// 智能体ID；设备模式可省略，由 client_id 权威绑定解析唯一 Agent；存量模式保留必传；显式传入须与解析结果一致（I-0152）
+	AgentId *string `json:"agent_id,omitempty" xml:"agent_id,omitempty"`
+	// 用户ID；可省略；设备模式未传时由服务端分配会话级匿名身份并保存；后续从 Session 继承（I-0152）
 	UserId *string `json:"user_id,omitempty" xml:"user_id,omitempty"`
-	// 客户端ID，可选；显式传时服务端按绑定记录恢复实际clientType，不传默认DEFAULT_IOA_API
+	// 设备标识（如 MAC/IMEI）；设备模式主入口：按权威绑定解析 Agent/业务实例；存量模式为可选绑定校验（I-0152）
 	ClientId *string `json:"client_id,omitempty" xml:"client_id,omitempty"`
-	// 实例ID
-	InstanceId *string `json:"instance_id,omitempty" xml:"instance_id,omitempty" require:"true"`
+	// 实例ID；设备绑定归属唯一时可省略，歧义时须补传；显式传入须与归属一致否则拒绝（I-0152）
+	InstanceId *string `json:"instance_id,omitempty" xml:"instance_id,omitempty"`
 	// 客户端类型，可选；支持 DEFAULT_IOA_API（默认）、MOBILE_IOA_API（移动端 H5/App）、WEB_IOA_API（PC 网页端），不传默认走 DEFAULT_IOA_API
 	ClientType *string `json:"client_type,omitempty" xml:"client_type,omitempty"`
 }
@@ -24455,12 +24455,12 @@ type HistoryIotagentSessionRequest struct {
 	// OAuth模式下的授权token
 	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
 	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
-	// 智能体Id
-	AgentId *string `json:"agent_id,omitempty" xml:"agent_id,omitempty" require:"true"`
+	// 智能体ID；可省略，由 Session 继承；显式传入须与 Session 一致否则拒绝（I-0152）
+	AgentId *string `json:"agent_id,omitempty" xml:"agent_id,omitempty"`
 	// 会话id
 	SessionId *string `json:"session_id,omitempty" xml:"session_id,omitempty" require:"true"`
-	// 实例id
-	InstanceId *string `json:"instance_id,omitempty" xml:"instance_id,omitempty" require:"true"`
+	// 实例ID；可省略，由 Session 继承；显式传入须与 Session 一致否则拒绝（I-0152）
+	InstanceId *string `json:"instance_id,omitempty" xml:"instance_id,omitempty"`
 	// 用户id
 	UserId *string `json:"user_id,omitempty" xml:"user_id,omitempty"`
 	// 页面大小
@@ -24588,12 +24588,14 @@ type ListIotagentSessionRequest struct {
 	// OAuth模式下的授权token
 	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
 	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
-	// 智能体id
-	AgentId *string `json:"agent_id,omitempty" xml:"agent_id,omitempty" require:"true"`
-	// 用户id
+	// 智能体ID；设备模式可省略（改传 client_id）；存量模式保留（I-0152）
+	AgentId *string `json:"agent_id,omitempty" xml:"agent_id,omitempty"`
+	// 用户ID；仅作可选过滤，不作为授权依据（I-0152）
 	UserId *string `json:"user_id,omitempty" xml:"user_id,omitempty"`
-	// 实例id
-	InstanceId *string `json:"instance_id,omitempty" xml:"instance_id,omitempty" require:"true"`
+	// 设备标识（如 MAC/IMEI）；设备维度查会话列表（I-0152）：返回该设备绑定的会话，不因改绑把历史归到新 Agent
+	ClientId *string `json:"client_id,omitempty" xml:"client_id,omitempty"`
+	// 实例ID；设备模式可省略；存量模式保留（I-0152）
+	InstanceId *string `json:"instance_id,omitempty" xml:"instance_id,omitempty"`
 	// 当前页
 	PageIndex *int64 `json:"page_index,omitempty" xml:"page_index,omitempty" require:"true"`
 	// 页面大小
@@ -24625,6 +24627,11 @@ func (s *ListIotagentSessionRequest) SetAgentId(v string) *ListIotagentSessionRe
 
 func (s *ListIotagentSessionRequest) SetUserId(v string) *ListIotagentSessionRequest {
 	s.UserId = &v
+	return s
+}
+
+func (s *ListIotagentSessionRequest) SetClientId(v string) *ListIotagentSessionRequest {
+	s.ClientId = &v
 	return s
 }
 
@@ -24714,14 +24721,14 @@ type ChatIotagentSessionRequest struct {
 	// OAuth模式下的授权token
 	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
 	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
-	// 智能体id
-	AgentId *string `json:"agent_id,omitempty" xml:"agent_id,omitempty" require:"true"`
+	// 智能体ID；已有会话可省略，由 Session 继承；显式传入须与 Session 一致否则拒绝（I-0152 设备会话身份继承）
+	AgentId *string `json:"agent_id,omitempty" xml:"agent_id,omitempty"`
 	// 会话id
 	SessionId *string `json:"session_id,omitempty" xml:"session_id,omitempty" require:"true"`
-	// 用户ID
+	// 用户ID；可省略，由 Session 继承；显式传入须与 Session 一致否则拒绝
 	UserId *string `json:"user_id,omitempty" xml:"user_id,omitempty"`
-	// 会话类型
-	Type *string `json:"type,omitempty" xml:"type,omitempty" require:"true"`
+	// 会话类型；文本新建可省略，默认 text；不放宽非文本协议（I-0152）
+	Type *string `json:"type,omitempty" xml:"type,omitempty"`
 	// 问题（新建模式必填；携 resume 续接时互斥不传）
 	Query *string `json:"query,omitempty" xml:"query,omitempty"`
 	// 附件
@@ -24734,6 +24741,8 @@ type ChatIotagentSessionRequest struct {
 	ModelKey *string `json:"model_key,omitempty" xml:"model_key,omitempty"`
 	// 用户侧思考等级选择（§8.1.2）：受控选项，须为选中模型目录声明 supported_efforts 内取值（model.list 返回），非法值拒绝；仅新建 Turn 可传，不得经 extra_params 携带
 	ReasoningEffort *string `json:"reasoning_effort,omitempty" xml:"reasoning_effort,omitempty"`
+	// 客户端工具定义（I-0152 第十一键）：OpenAI 风格 function 工具定义的 JSON 数组字符串；仅新建 Turn 可传，携 resume 时不得携带；省略或 [] 保持原授权工具链；非空与原授权插件工具增量合并，不能关闭或替换原工具；与原工具重名拒绝；extra_params 内出现 tools 作为执行配置将被拒绝
+	Tools *string `json:"tools,omitempty" xml:"tools,omitempty"`
 }
 
 func (s ChatIotagentSessionRequest) String() string {
@@ -24804,6 +24813,11 @@ func (s *ChatIotagentSessionRequest) SetReasoningEffort(v string) *ChatIotagentS
 	return s
 }
 
+func (s *ChatIotagentSessionRequest) SetTools(v string) *ChatIotagentSessionRequest {
+	s.Tools = &v
+	return s
+}
+
 type ChatIotagentSessionResponse struct {
 	// 请求唯一ID，用于链路跟踪和问题排查
 	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
@@ -24847,14 +24861,14 @@ type InterruptIotagentSessionRequest struct {
 	// OAuth模式下的授权token
 	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
 	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
-	// 智能体id
-	AgentId *string `json:"agent_id,omitempty" xml:"agent_id,omitempty" require:"true"`
+	// 智能体ID；可省略，由 Session 继承；显式传入须与 Session 一致否则拒绝（I-0152）
+	AgentId *string `json:"agent_id,omitempty" xml:"agent_id,omitempty"`
 	// 会话id
 	SessionId *string `json:"session_id,omitempty" xml:"session_id,omitempty" require:"true"`
 	// 用户ID
 	UserId *string `json:"user_id,omitempty" xml:"user_id,omitempty"`
-	// 实例ID
-	InstanceId *string `json:"instance_id,omitempty" xml:"instance_id,omitempty" require:"true"`
+	// 实例ID；可省略，由 Session 继承；显式传入须与 Session 一致否则拒绝（I-0152）
+	InstanceId *string `json:"instance_id,omitempty" xml:"instance_id,omitempty"`
 }
 
 func (s InterruptIotagentSessionRequest) String() string {
@@ -26766,10 +26780,10 @@ type UsageIotagentSessionRequest struct {
 	// OAuth模式下的授权token
 	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
 	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
-	// 智能体ID
-	AgentId *string `json:"agent_id,omitempty" xml:"agent_id,omitempty" require:"true"`
-	// ioa平台开通的实例ID
-	InstanceId *string `json:"instance_id,omitempty" xml:"instance_id,omitempty" require:"true"`
+	// 智能体ID；可省略，由 Session 继承；显式传入须与 Session 一致否则拒绝（I-0152）
+	AgentId *string `json:"agent_id,omitempty" xml:"agent_id,omitempty"`
+	// 实例ID；可省略，由 Session 继承；显式传入须与 Session 一致否则拒绝（I-0152）
+	InstanceId *string `json:"instance_id,omitempty" xml:"instance_id,omitempty"`
 	// 会话ID
 	SessionId *string `json:"session_id,omitempty" xml:"session_id,omitempty" require:"true"`
 	// 页码，从1开始，默认1
@@ -64434,7 +64448,7 @@ func (client *Client) DoRequest(version *string, action *string, protocol *strin
 				"req_msg_id":       antchainutil.GetNonce(),
 				"access_key":       client.AccessKeyId,
 				"base_sdk_version": tea.String("TeaSDK-2.0"),
-				"sdk_version":      tea.String("1.22.25"),
+				"sdk_version":      tea.String("1.22.26"),
 				"_prod_code":       tea.String("BOT"),
 				"_prod_channel":    tea.String("undefined"),
 			}
