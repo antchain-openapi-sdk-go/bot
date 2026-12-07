@@ -3779,6 +3779,11 @@ type OpenApiKbInfo struct {
 	//
 	// undefined
 	AssociatedProductKeys []*string `json:"associated_product_keys,omitempty" xml:"associated_product_keys,omitempty" require:"true" type:"Repeated"`
+	// 归属实例ID（按实例创建的知识库）；租户范围库为 null
+	// example:
+	//
+	// undefined
+	InstanceId *string `json:"instance_id,omitempty" xml:"instance_id,omitempty"`
 }
 
 func (s OpenApiKbInfo) String() string {
@@ -3826,6 +3831,11 @@ func (s *OpenApiKbInfo) SetParagraphCount(v int64) *OpenApiKbInfo {
 
 func (s *OpenApiKbInfo) SetAssociatedProductKeys(v []*string) *OpenApiKbInfo {
 	s.AssociatedProductKeys = v
+	return s
+}
+
+func (s *OpenApiKbInfo) SetInstanceId(v string) *OpenApiKbInfo {
+	s.InstanceId = &v
 	return s
 }
 
@@ -17240,6 +17250,98 @@ func (s *JtExtraData) SetMaxSpeed(v int64) *JtExtraData {
 
 func (s *JtExtraData) SetAvgSpeed(v int64) *JtExtraData {
 	s.AvgSpeed = &v
+	return s
+}
+
+// 知识库文档信息（I-0133 K10）
+type OpenApiKbDocumentInfo struct {
+	// 文档ID（K07 状态查询/K08 删除的入参）
+	// example:
+	//
+	// undefined
+	DocId *string `json:"doc_id,omitempty" xml:"doc_id,omitempty" require:"true"`
+	// 文件名
+	// example:
+	//
+	// undefined
+	FileName *string `json:"file_name,omitempty" xml:"file_name,omitempty" require:"true"`
+	// 文件类型（TXT/MD/JSON/CSV/XLSX/XLS/DOCX/DOC/PDF）
+	// example:
+	//
+	// undefined
+	FileType *string `json:"file_type,omitempty" xml:"file_type,omitempty"`
+	// 文件大小（字节）
+	// example:
+	//
+	// undefined
+	FileSize *string `json:"file_size,omitempty" xml:"file_size,omitempty"`
+	// 解析状态：PENDING/PROCESSING/COMPLETED/FAILED
+	// example:
+	//
+	// undefined
+	Status *string `json:"status,omitempty" xml:"status,omitempty" require:"true"`
+	// 解析失败原因（脱敏；仅 FAILED 时有值）
+	// example:
+	//
+	// undefined
+	ErrorMessage *string `json:"error_message,omitempty" xml:"error_message,omitempty"`
+	// 解析任务ID（可能尚未分配）
+	// example:
+	//
+	// undefined
+	ParseTaskId *string `json:"parse_task_id,omitempty" xml:"parse_task_id,omitempty"`
+	// 创建时间（ISO 8601 带时区）
+	// example:
+	//
+	// undefined
+	CreatedAt *string `json:"created_at,omitempty" xml:"created_at,omitempty" require:"true"`
+}
+
+func (s OpenApiKbDocumentInfo) String() string {
+	return tea.Prettify(s)
+}
+
+func (s OpenApiKbDocumentInfo) GoString() string {
+	return s.String()
+}
+
+func (s *OpenApiKbDocumentInfo) SetDocId(v string) *OpenApiKbDocumentInfo {
+	s.DocId = &v
+	return s
+}
+
+func (s *OpenApiKbDocumentInfo) SetFileName(v string) *OpenApiKbDocumentInfo {
+	s.FileName = &v
+	return s
+}
+
+func (s *OpenApiKbDocumentInfo) SetFileType(v string) *OpenApiKbDocumentInfo {
+	s.FileType = &v
+	return s
+}
+
+func (s *OpenApiKbDocumentInfo) SetFileSize(v string) *OpenApiKbDocumentInfo {
+	s.FileSize = &v
+	return s
+}
+
+func (s *OpenApiKbDocumentInfo) SetStatus(v string) *OpenApiKbDocumentInfo {
+	s.Status = &v
+	return s
+}
+
+func (s *OpenApiKbDocumentInfo) SetErrorMessage(v string) *OpenApiKbDocumentInfo {
+	s.ErrorMessage = &v
+	return s
+}
+
+func (s *OpenApiKbDocumentInfo) SetParseTaskId(v string) *OpenApiKbDocumentInfo {
+	s.ParseTaskId = &v
+	return s
+}
+
+func (s *OpenApiKbDocumentInfo) SetCreatedAt(v string) *OpenApiKbDocumentInfo {
+	s.CreatedAt = &v
 	return s
 }
 
@@ -47976,6 +48078,8 @@ type CreateIotsuccessProductKnowledgebaseResponse struct {
 	ParagraphCount *int64 `json:"paragraph_count,omitempty" xml:"paragraph_count,omitempty" require:"true"`
 	// 沿现有关联查询聚合；不新增版本账本
 	AssociatedProductKeys []*string `json:"associated_product_keys,omitempty" xml:"associated_product_keys,omitempty" require:"true" type:"Repeated"`
+	// 归属实例ID（按实例创建的知识库）；租户范围库为 null
+	InstanceId *string `json:"instance_id,omitempty" xml:"instance_id,omitempty"`
 }
 
 func (s CreateIotsuccessProductKnowledgebaseResponse) String() string {
@@ -48041,6 +48145,11 @@ func (s *CreateIotsuccessProductKnowledgebaseResponse) SetAssociatedProductKeys(
 	return s
 }
 
+func (s *CreateIotsuccessProductKnowledgebaseResponse) SetInstanceId(v string) *CreateIotsuccessProductKnowledgebaseResponse {
+	s.InstanceId = &v
+	return s
+}
+
 type ListIotsuccessProductKnowledgebaseRequest struct {
 	// OAuth模式下的授权token
 	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
@@ -48048,6 +48157,8 @@ type ListIotsuccessProductKnowledgebaseRequest struct {
 	PageIndex         *int64  `json:"page_index,omitempty" xml:"page_index,omitempty"`
 	PageSize          *int64  `json:"page_size,omitempty" xml:"page_size,omitempty"`
 	Name              *string `json:"name,omitempty" xml:"name,omitempty"`
+	// 实例ID：按实例严格过滤（instance_id = 该值，不包含租户范围库）；不传=租户全量
+	InstanceId *string `json:"instance_id,omitempty" xml:"instance_id,omitempty"`
 }
 
 func (s ListIotsuccessProductKnowledgebaseRequest) String() string {
@@ -48080,6 +48191,11 @@ func (s *ListIotsuccessProductKnowledgebaseRequest) SetPageSize(v int64) *ListIo
 
 func (s *ListIotsuccessProductKnowledgebaseRequest) SetName(v string) *ListIotsuccessProductKnowledgebaseRequest {
 	s.Name = &v
+	return s
+}
+
+func (s *ListIotsuccessProductKnowledgebaseRequest) SetInstanceId(v string) *ListIotsuccessProductKnowledgebaseRequest {
+	s.InstanceId = &v
 	return s
 }
 
@@ -48189,6 +48305,8 @@ type DetailIotsuccessProductKnowledgebaseResponse struct {
 	ParagraphCount *int64 `json:"paragraph_count,omitempty" xml:"paragraph_count,omitempty" require:"true"`
 	// 沿现有关联查询聚合；不新增版本账本
 	AssociatedProductKeys []*string `json:"associated_product_keys,omitempty" xml:"associated_product_keys,omitempty" require:"true" type:"Repeated"`
+	// 归属实例ID（按实例创建的知识库）；租户范围库为 null
+	InstanceId *string `json:"instance_id,omitempty" xml:"instance_id,omitempty"`
 }
 
 func (s DetailIotsuccessProductKnowledgebaseResponse) String() string {
@@ -48251,6 +48369,11 @@ func (s *DetailIotsuccessProductKnowledgebaseResponse) SetParagraphCount(v int64
 
 func (s *DetailIotsuccessProductKnowledgebaseResponse) SetAssociatedProductKeys(v []*string) *DetailIotsuccessProductKnowledgebaseResponse {
 	s.AssociatedProductKeys = v
+	return s
+}
+
+func (s *DetailIotsuccessProductKnowledgebaseResponse) SetInstanceId(v string) *DetailIotsuccessProductKnowledgebaseResponse {
+	s.InstanceId = &v
 	return s
 }
 
@@ -48583,6 +48706,16 @@ type StatusIotsuccessProductKnowledgebaseContentResponse struct {
 	Status *string `json:"status,omitempty" xml:"status,omitempty" require:"true"`
 	// 现有文档error_message，脱敏返回
 	ErrorMessage *string `json:"error_message,omitempty" xml:"error_message,omitempty" require:"true"`
+	// 文件名
+	FileName *string `json:"file_name,omitempty" xml:"file_name,omitempty" require:"true"`
+	// 文件类型
+	FileType *string `json:"file_type,omitempty" xml:"file_type,omitempty"`
+	// 文件大小（字节）
+	FileSize *string `json:"file_size,omitempty" xml:"file_size,omitempty"`
+	// 解析开始时间（ISO 8601 带时区；未开始为 null）
+	ParseStartTime *string `json:"parse_start_time,omitempty" xml:"parse_start_time,omitempty"`
+	// 创建时间（ISO 8601 带时区）
+	CreatedAt *string `json:"created_at,omitempty" xml:"created_at,omitempty" require:"true"`
 }
 
 func (s StatusIotsuccessProductKnowledgebaseContentResponse) String() string {
@@ -48630,6 +48763,31 @@ func (s *StatusIotsuccessProductKnowledgebaseContentResponse) SetStatus(v string
 
 func (s *StatusIotsuccessProductKnowledgebaseContentResponse) SetErrorMessage(v string) *StatusIotsuccessProductKnowledgebaseContentResponse {
 	s.ErrorMessage = &v
+	return s
+}
+
+func (s *StatusIotsuccessProductKnowledgebaseContentResponse) SetFileName(v string) *StatusIotsuccessProductKnowledgebaseContentResponse {
+	s.FileName = &v
+	return s
+}
+
+func (s *StatusIotsuccessProductKnowledgebaseContentResponse) SetFileType(v string) *StatusIotsuccessProductKnowledgebaseContentResponse {
+	s.FileType = &v
+	return s
+}
+
+func (s *StatusIotsuccessProductKnowledgebaseContentResponse) SetFileSize(v string) *StatusIotsuccessProductKnowledgebaseContentResponse {
+	s.FileSize = &v
+	return s
+}
+
+func (s *StatusIotsuccessProductKnowledgebaseContentResponse) SetParseStartTime(v string) *StatusIotsuccessProductKnowledgebaseContentResponse {
+	s.ParseStartTime = &v
+	return s
+}
+
+func (s *StatusIotsuccessProductKnowledgebaseContentResponse) SetCreatedAt(v string) *StatusIotsuccessProductKnowledgebaseContentResponse {
+	s.CreatedAt = &v
 	return s
 }
 
@@ -49362,6 +49520,117 @@ func (s *StatusIoaProductDeviceImportResponse) SetResultMsg(v string) *StatusIoa
 }
 
 func (s *StatusIoaProductDeviceImportResponse) SetItems(v []*OpenApiDeviceImportStatusItem) *StatusIoaProductDeviceImportResponse {
+	s.Items = v
+	return s
+}
+
+type ListIotsuccessProductKnowledgebaseContentRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 知识库ID
+	KbId *string `json:"kb_id,omitempty" xml:"kb_id,omitempty" require:"true"`
+	// 当前页码（从 1 起）
+	PageIndex *int64 `json:"page_index,omitempty" xml:"page_index,omitempty"`
+	// 每页条数（最大 100）
+	PageSize *int64 `json:"page_size,omitempty" xml:"page_size,omitempty"`
+	// 按解析状态过滤：PENDING/PROCESSING/COMPLETED/FAILED（可选）
+	Status *string `json:"status,omitempty" xml:"status,omitempty"`
+}
+
+func (s ListIotsuccessProductKnowledgebaseContentRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s ListIotsuccessProductKnowledgebaseContentRequest) GoString() string {
+	return s.String()
+}
+
+func (s *ListIotsuccessProductKnowledgebaseContentRequest) SetAuthToken(v string) *ListIotsuccessProductKnowledgebaseContentRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *ListIotsuccessProductKnowledgebaseContentRequest) SetProductInstanceId(v string) *ListIotsuccessProductKnowledgebaseContentRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *ListIotsuccessProductKnowledgebaseContentRequest) SetKbId(v string) *ListIotsuccessProductKnowledgebaseContentRequest {
+	s.KbId = &v
+	return s
+}
+
+func (s *ListIotsuccessProductKnowledgebaseContentRequest) SetPageIndex(v int64) *ListIotsuccessProductKnowledgebaseContentRequest {
+	s.PageIndex = &v
+	return s
+}
+
+func (s *ListIotsuccessProductKnowledgebaseContentRequest) SetPageSize(v int64) *ListIotsuccessProductKnowledgebaseContentRequest {
+	s.PageSize = &v
+	return s
+}
+
+func (s *ListIotsuccessProductKnowledgebaseContentRequest) SetStatus(v string) *ListIotsuccessProductKnowledgebaseContentRequest {
+	s.Status = &v
+	return s
+}
+
+type ListIotsuccessProductKnowledgebaseContentResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 过滤后总条数
+	Total *int64 `json:"total,omitempty" xml:"total,omitempty" require:"true"`
+	// 当前页码（从 1 起）
+	PageIndex *int64 `json:"page_index,omitempty" xml:"page_index,omitempty" require:"true"`
+	// 每页条数（最大 100）
+	PageSize *int64                   `json:"page_size,omitempty" xml:"page_size,omitempty" require:"true"`
+	Items    []*OpenApiKbDocumentInfo `json:"items,omitempty" xml:"items,omitempty" require:"true" type:"Repeated"`
+}
+
+func (s ListIotsuccessProductKnowledgebaseContentResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s ListIotsuccessProductKnowledgebaseContentResponse) GoString() string {
+	return s.String()
+}
+
+func (s *ListIotsuccessProductKnowledgebaseContentResponse) SetReqMsgId(v string) *ListIotsuccessProductKnowledgebaseContentResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *ListIotsuccessProductKnowledgebaseContentResponse) SetResultCode(v string) *ListIotsuccessProductKnowledgebaseContentResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *ListIotsuccessProductKnowledgebaseContentResponse) SetResultMsg(v string) *ListIotsuccessProductKnowledgebaseContentResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *ListIotsuccessProductKnowledgebaseContentResponse) SetTotal(v int64) *ListIotsuccessProductKnowledgebaseContentResponse {
+	s.Total = &v
+	return s
+}
+
+func (s *ListIotsuccessProductKnowledgebaseContentResponse) SetPageIndex(v int64) *ListIotsuccessProductKnowledgebaseContentResponse {
+	s.PageIndex = &v
+	return s
+}
+
+func (s *ListIotsuccessProductKnowledgebaseContentResponse) SetPageSize(v int64) *ListIotsuccessProductKnowledgebaseContentResponse {
+	s.PageSize = &v
+	return s
+}
+
+func (s *ListIotsuccessProductKnowledgebaseContentResponse) SetItems(v []*OpenApiKbDocumentInfo) *ListIotsuccessProductKnowledgebaseContentResponse {
 	s.Items = v
 	return s
 }
@@ -64448,7 +64717,7 @@ func (client *Client) DoRequest(version *string, action *string, protocol *strin
 				"req_msg_id":       antchainutil.GetNonce(),
 				"access_key":       client.AccessKeyId,
 				"base_sdk_version": tea.String("TeaSDK-2.0"),
-				"sdk_version":      tea.String("1.22.26"),
+				"sdk_version":      tea.String("1.22.27"),
 				"_prod_code":       tea.String("BOT"),
 				"_prod_channel":    tea.String("undefined"),
 			}
@@ -75209,6 +75478,42 @@ func (client *Client) StatusIoaProductDeviceImportEx(request *StatusIoaProductDe
 	}
 	_result = &StatusIoaProductDeviceImportResponse{}
 	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("blockchain.bot.ioa.product.device.import.status"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: K10 按知识库分页查询文档列表（含解析状态）
+//
+// Summary: K10 按知识库分页查询文档列表（含解析状态）
+func (client *Client) ListIotsuccessProductKnowledgebaseContent(request *ListIotsuccessProductKnowledgebaseContentRequest) (_result *ListIotsuccessProductKnowledgebaseContentResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &ListIotsuccessProductKnowledgebaseContentResponse{}
+	_body, _err := client.ListIotsuccessProductKnowledgebaseContentEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: K10 按知识库分页查询文档列表（含解析状态）
+//
+// Summary: K10 按知识库分页查询文档列表（含解析状态）
+func (client *Client) ListIotsuccessProductKnowledgebaseContentEx(request *ListIotsuccessProductKnowledgebaseContentRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *ListIotsuccessProductKnowledgebaseContentResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &ListIotsuccessProductKnowledgebaseContentResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("blockchain.bot.iotsuccess.product.knowledgebase.content.list"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
 	if _err != nil {
 		return _result, _err
 	}
